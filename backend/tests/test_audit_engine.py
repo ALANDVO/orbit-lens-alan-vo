@@ -17,3 +17,18 @@ async def test_create_audit_run(test_db):
         assert run.target_path == "/tmp/test"
         assert run.target_type == "local"
         assert run.profile == AuditProfile.QUICK
+
+
+@pytest.mark.asyncio
+async def test_create_audit_run_invalid_target_type(test_db):
+    """Test that create_audit_run rejects invalid target_type."""
+    async with test_db() as session:
+        engine = AuditEngine(session)
+        with pytest.raises(ValueError, match="Invalid target_type"):
+            await engine.create_audit_run(
+                owner_id=1,
+                target_path="/tmp/test",
+                target_type="invalid_type",
+                profile=AuditProfile.QUICK,
+                config={},
+            )

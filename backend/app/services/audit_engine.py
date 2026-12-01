@@ -21,6 +21,8 @@ from app.core.database import Base
 class AuditEngine:
     """Deterministic offline core for multi-phase security audits."""
 
+    VALID_TARGET_TYPES: set[str] = {"local", "git", "archive"}
+
     PHASE_NAMES = {
         1: "reconnaissance",
         2: "hunting",
@@ -46,6 +48,11 @@ class AuditEngine:
         profile: AuditProfile,
         config: Optional[Dict[str, Any]] = None,
     ) -> AuditRun:
+        if target_type not in self.VALID_TARGET_TYPES:
+            raise ValueError(
+                f"Invalid target_type: {target_type}. Must be one of {self.VALID_TARGET_TYPES}"
+            )
+
         run_id = f"audit-{uuid.uuid4().hex[:16]}"
         total_phases = len(self.PROFILE_PHASES[profile])
 
