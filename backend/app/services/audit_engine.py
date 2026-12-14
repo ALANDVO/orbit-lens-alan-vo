@@ -348,6 +348,13 @@ class CoverageValidator:
             for artifact in unit.artifacts:
                 artifact_path = artifact.get("artifact", "")
                 if artifact_path:
+                    # Reject artifact paths containing path traversal sequences
+                    if ".." in artifact_path.split(os.sep) or artifact_path.startswith("/"):
+                        errors.append(
+                            f"Unit {unit.unit_id}: artifact {artifact_path} "
+                            "contains invalid path traversal or is absolute"
+                        )
+                        continue
                     full_path = os.path.join(output_dir, artifact_path)
                     if not os.path.exists(full_path):
                         errors.append(f"Unit {unit.unit_id}: artifact {artifact_path} does not exist")
