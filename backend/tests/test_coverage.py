@@ -123,3 +123,45 @@ def test_coverage_validator_rejects_symlinks(tmp_path):
     
     assert len(errors) == 1
     assert "symlink" in errors[0].lower()
+
+
+def test_coverage_validator_rejects_path_traversal(tmp_path):
+    """Test that CoverageValidator rejects artifact paths with path traversal."""
+    units = [
+        CoverageUnit(
+            unit_id="unit-ABC",
+            audit_run_id=1,
+            phase=1,
+            hunter_id="hunter-1",
+            target_files=["/tmp/test.py"],
+            invariant="No hardcoded secrets",
+            status="covered",
+            artifacts=[{"artifact": "../etc/passwd", "type": "evidence"}],
+        )
+    ]
+    
+    errors = CoverageValidator.validate_ledger(units, str(tmp_path))
+    
+    assert len(errors) == 1
+    assert "path traversal" in errors[0].lower() or "invalid path" in errors[0].lower()
+
+
+def test_coverage_validator_rejects_absolute_paths(tmp_path):
+    """Test that CoverageValidator rejects absolute artifact paths."""
+    units = [
+        CoverageUnit(
+            unit_id="unit-DEF",
+            audit_run_id=1,
+            phase=1,
+            hunter_id="hunter-1",
+            target_files=["/tmp/test.py"],
+            invariant="No hardcoded secrets",
+            status="covered",
+            artifacts=[{"artifact": "/etc/passwd", "type": "evidence"}],
+        )
+    ]
+    
+    errors = CoverageValidator.validate_ledger(units, str(tmp_path))
+    
+    assert len(errors) == 1
+    assert "absolute" in errors[0].lower() or "invalid path" in errors[0].lower()
