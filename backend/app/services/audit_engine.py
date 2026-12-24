@@ -53,6 +53,11 @@ class AuditEngine:
                 f"Invalid target_type: {target_type}. Must be one of {self.VALID_TARGET_TYPES}"
             )
 
+        if not target_path or not target_path.strip():
+            raise ValueError(
+                "target_path must be a non-empty string"
+            )
+
         run_id = f"audit-{uuid.uuid4().hex[:16]}"
         total_phases = len(self.PROFILE_PHASES[profile])
 
