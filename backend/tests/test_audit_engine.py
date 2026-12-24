@@ -32,3 +32,18 @@ async def test_create_audit_run_invalid_target_type(test_db):
                 profile=AuditProfile.QUICK,
                 config={},
             )
+
+
+@pytest.mark.asyncio
+async def test_create_audit_run_invalid_target_path(test_db):
+    """Test that create_audit_run rejects empty/whitespace target_path."""
+    async with test_db() as session:
+        engine = AuditEngine(session)
+        with pytest.raises(ValueError, match="target_path must be a non-empty string"):
+            await engine.create_audit_run(
+                owner_id=1,
+                target_path="",
+                target_type="local",
+                profile=AuditProfile.QUICK,
+                config={},
+            )
