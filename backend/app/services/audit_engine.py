@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 import uuid
 import json
+import os
 
 from app.models import (
     AuditRun,
@@ -56,6 +57,11 @@ class AuditEngine:
         if not target_path or not target_path.strip():
             raise ValueError(
                 "target_path must be a non-empty string"
+            )
+
+        if target_type == "local" and not os.path.isabs(target_path):
+            raise ValueError(
+                f"target_path must be an absolute path for local targets: {target_path}"
             )
 
         run_id = f"audit-{uuid.uuid4().hex[:16]}"

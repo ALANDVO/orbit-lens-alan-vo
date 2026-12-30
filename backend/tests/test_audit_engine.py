@@ -47,3 +47,40 @@ async def test_create_audit_run_invalid_target_path(test_db):
                 profile=AuditProfile.QUICK,
                 config={},
             )
+
+
+@pytest.mark.asyncio
+async def test_create_audit_run_absolute_path_for_local(test_db):
+    """Test that create_audit_run requires absolute path for local targets."""
+    async with test_db() as session:
+        engine = AuditEngine(session)
+        # Absolute path should work
+        run = await engine.create_audit_run(
+            owner_id=1,
+            target_path="/tmp/test",
+            target_type="local",
+            profile=AuditProfile.QUICK,
+            config={},
+        )
+        assert run.target_path == "/tmp/test"
+        assert run.target_type == "local"
+
+        # Relative path should fail
+        with pytest.raises(ValueError, match="target_path must be an absolute path"):
+            await engine.create_audit_run(
+                owner_id=1,
+                target_path="relative/path",
+                target_type="local",
+                profile=AuditProfile.QUICK,
+                config={},
+            )
+
+        # Non-local target types should not require absolute path
+        run = await engine.create_audit_run(
+            owner_id=1,
+            target_path="relative/path",
+            target_type="git",
+            profile=AuditProfile.QUICK,
+            config={},
+        )
+        assert run.target_type == "git"
